@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚽ Football YouTube Auto System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --pitch: #0A3D1F;
+    --pitch-mid: #0F5C2E;
+    --grass: #1A7A3E;
+    --lime: #7FFF00;
+    --gold: #FFD700;
+    --red-card: #E8001E;
+    --white: #F5F5F0;
+    --grey: #8A8A80;
+    --dark: #060E08;
+    --panel: #0D2416;
+    --border: rgba(127, 255, 0, 0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* PITCH LINES BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(127,255,0,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(127,255,0,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    border-bottom: 2px solid var(--lime);
+    background: linear-gradient(180deg, var(--pitch) 0%, transparent 100%);
+    padding: 0 40px;
+  }
+
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--lime);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    animation: spin 8s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .logo-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--lime);
+  }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--grey);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 400;
+    margin-top: -2px;
+  }
+
+  .badge {
+    background: var(--red-card);
+    color: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 2px;
+    padding: 6px 14px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 10;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 40px 40px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--lime);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 24px;
+    height: 2px;
+    background: var(--lime);
+  }
+
+  .hero-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(48px, 7vw, 88px);
+    line-height: 0.9;
+    text-transform: uppercase;
+    letter-spacing: -1px;
+    margin-bottom: 24px;
+  }
+
+  .hero-title .highlight {
+    color: var(--lime);
+    display: block;
+  }
+
+  .hero-title .stroke {
+    -webkit-text-stroke: 2px var(--white);
+    color: transparent;
+    display: block;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 40px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 40px;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--grey);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* MAIN GRID */
+  .main {
+    position: relative;
+    z-index: 10;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px 80px;
+  }
+
+  /* SECTION */
+  .section {
+    margin-bottom: 60px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .section-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 56px;
+    color: var(--pitch-mid);
+    line-height: 1;
+    -webkit-text-stroke: 1px var(--grass);
+  }
+
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .section-title span {
+    color: var(--lime);
+  }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .card:hover {
+    border-color: var(--lime);
+    transform: translateY(-2px);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--lime);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .card:hover::before {
+    transform: scaleX(1);
+  }
+
+  .card-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+
+  .card-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--lime);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .card-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--grey);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .card-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--lime);
+    text-decoration: none;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-link:hover { opacity: 0.7; }
+
+  .free-tag {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(127, 255, 0, 0.15);
+    border: 1px solid var(--lime);
+    color: var(--lime);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  /* WORKFLOW */
+  .workflow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 0;
+    position: relative;
+  }
+
+  .step-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .step-dot {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--panel);
+    border: 2px solid var(--lime);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 18px;
+    color: var(--lime);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-connector {
+    width: 2px;
+    flex: 1;
+    background: var(--border);
+    min-height: 32px;
+  }
+
+  .step-body {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    margin-left: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .step-body:hover {
+    border-color: var(--lime);
+  }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .step-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .step-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    background: rgba(255, 215, 0, 0.1);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    padding: 3px 10px;
+    border-radius: 2px;
+  }
+
+  .step-detail {
+    font-size: 13px;
+    color: var(--grey);
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+
+  .tools-used {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tool-chip {
+    background: rgba(127, 255, 0, 0.08);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 2px;
+  }
+
+  /* CALENDAR */
+  .calendar-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .cal-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: var(--pitch);
+    border-bottom: 2px solid var(--lime);
+  }
+
+  .cal-day-name {
+    padding: 12px 8px;
+    text-align: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--grey);
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .cal-cell {
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 8px;
+    min-height: 80px;
+    position: relative;
+  }
+
+  .cal-cell:nth-child(7n) { border-right: none; }
+
+  .cal-date {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--grey);
+    margin-bottom: 6px;
+  }
+
+  .cal-cell.upload .cal-date {
+    color: var(--white);
+  }
+
+  .cal-event {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 3px 6px;
+    border-radius: 2px;
+    margin-bottom: 3px;
+    line-height: 1.4;
+  }
+
+  .ev-taktik { background: rgba(127,255,0,0.15); color: var(--lime); border-left: 2px solid var(--lime); }
+  .ev-berita { background: rgba(255,215,0,0.12); color: var(--gold); border-left: 2px solid var(--gold); }
+  .ev-highlight { background: rgba(232,0,30,0.12); color: #FF4D6D; border-left: 2px solid #FF4D6D; }
+  .ev-shorts { background: rgba(100,180,255,0.12); color: #64B4FF; border-left: 2px solid #64B4FF; }
+
+  .cal-empty {
+    background: rgba(0,0,0,0.2);
+  }
+
+  /* BATCH TABLE */
+  .batch-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .batch-table th {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--grey);
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 2px solid var(--lime);
+    background: var(--pitch);
+  }
+
+  .batch-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--white);
+    vertical-align: middle;
+  }
+
+  .batch-table tr:hover td {
+    background: rgba(127, 255, 0, 0.04);
+  }
+
+  .type-badge {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  .type-taktik { background: rgba(127,255,0,0.15); color: var(--lime); }
+  .type-berita { background: rgba(255,215,0,0.15); color: var(--gold); }
+  .type-highlight { background: rgba(232,0,30,0.15); color: #FF4D6D; }
+  .type-shorts { background: rgba(100,180,255,0.15); color: #64B4FF; }
+
+  .duration-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bar-track {
+    width: 80px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--lime);
+    border-radius: 2px;
+  }
+
+  /* PROMPT BOX */
+  .prompt-box {
+    background: var(--pitch);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--lime);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+
+  .prompt-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--lime);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .prompt-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--white);
+    line-height: 1.8;
+    white-space: pre-wrap;
+  }
+
+  /* ALERT BOX */
+  .alert {
+    background: rgba(232, 0, 30, 0.08);
+    border: 1px solid rgba(232, 0, 30, 0.4);
+    border-left: 3px solid var(--red-card);
+    border-radius: 4px;
+    padding: 16px 20px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 24px;
+  }
+
+  .alert-icon { font-size: 20px; flex-shrink: 0; }
+
+  .alert-text { font-size: 13px; color: var(--white); line-height: 1.6; }
+  .alert-text strong { color: var(--red-card); }
+
+  /* PROGRESS TIMELINE */
+  .timeline {
+    display: flex;
+    gap: 0;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .tl-item {
+    flex: 1;
+    padding: 16px 20px;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+
+  .tl-item:last-child { border-right: none; }
+
+  .tl-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .tl-label {
+    font-size: 11px;
+    color: var(--grey);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .tl-item.active {
+    background: rgba(127, 255, 0, 0.06);
+  }
+
+  .tl-item.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--lime);
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 10;
+    border-top: 1px solid var(--border);
+    padding: 32px 40px;
+    text-align: center;
+  }
+
+  .footer-text {
+    font-size: 12px;
+    color: var(--grey);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* WIDE CARD */
+  .wide-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 768px) {
+    header { padding: 0 20px; }
+    .hero, .main { padding-left: 20px; padding-right: 20px; }
+    .hero-stats { flex-wrap: wrap; gap: 24px; }
+    .two-col { grid-template-columns: 1fr; }
+    .timeline { flex-direction: column; }
+    .tl-item { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">⚽</div>
+      <div>
+        <div class="logo-text">FootballTube OS</div>
+        <div class="logo-sub">Zero Budget Automation System</div>
+      </div>
+    </div>
+    <div class="badge">100% Gratis</div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">YouTube Automation · Niche Sepakbola · 2026</div>
+  <h1 class="hero-title">
+    <span class="stroke">Konten</span>
+    <span class="highlight">Otomatis</span>
+    <span>Tiap Hari</span>
+  </h1>
+  <p style="max-width:600px;color:var(--grey);font-size:15px;line-height:1.7;margin-top:16px;">
+    Sistem produksi konten YouTube sepakbola fully automated. Script → Voice → Edit → Upload — semua dalam <strong style="color:var(--white);">kurang dari 2 jam</strong>, tanpa keluar uang sepeser pun.
+  </p>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">30</div>
+      <div class="stat-label">Video / Bulan</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">&lt;2j</div>
+      <div class="stat-label">Produksi / Video</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">0</div>
+      <div class="stat-label">Budget (Rp)</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">4</div>
+      <div class="stat-label">Format Konten</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- SECTION 1: AI TOOLS -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-num">01</div>
+      <div>
+        <div class="section-title">Tools AI <span>Gratis</span></div>
+        <div style="font-size:13px;color:var(--grey);margin-top:4px;">Stack lengkap tanpa bayar sepeser pun</div>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="free-tag">FREE</div>
+        <div class="card-icon">✍️</div>
+        <div class="card-tag">Script Generator</div>
+        <div class="card-name">ChatGPT / Gemini</div>
+        <div class="card-desc">Buat script video 5–10 menit, judul SEO, deskripsi, dan hashtag otomatis. Gemini lebih update soal berita real-time.</div>
+        <a class="card-link" href="#">chatgpt.com / gemini.google.com →</a>
+      </div>
+
+      <div class="card">
+        <div class="free-tag">FREE</div>
+        <div class="card-icon">🎙️</div>
+        <div class="card-tag">AI Voiceover</div>
+        <div class="card-name">ElevenLabs Free</div>
+        <div class="card-desc">Text-to-speech dengan suara natural Indonesia. 10.000 karakter/bulan gratis. Pilih suara pria atau wanita berenergi.</div>
+        <a class="card-link" href="#">elevenlabs.io →</a>
+      </div>
+
+      <div class="card">
+        <div class="free-tag">FREE</div>
+        <div class="card-icon">🎬</div>
+        <div class="card-tag">Video Editor</div>
+        <div class="card-name">CapCut PC</div>
+        <div class="card-desc">Auto caption, template viral, efek transisi keren. Semua gratis di versi PC. Cocok untuk editing cepat &lt;30 menit.</div>
+        <a class="card-link" href="#">capcut.com →</a>
+      </div>
+
+      <div class="card">
+        <div class="free-tag">FREE</div>
+        <div class="card-icon">🖼️</div>
+        <div class="card-tag">Thumbnail AI</div>
+        <div class="card-name">Canva AI</div>
+        <div class="card-desc">Template thumbnail YouTube sepakbola, background remove gratis, AI image generator Magic Media. CTR booster!</div>
+        <a class="card-link" href="#">canva.com →</a>
+      </div>
+
+      <div class="card">
+        <div class="free-tag">FREE</div>
+        <div class="card-icon">🎵</div>
+        <div class="card-tag">Background Music</div>
+        <div class="card-name">YouTube Audio Library</div>
+        <div class="card-desc">Ribuan lagu bebas copyright langsung dari YouTube Studio. Filter genre "Sport & Action" untuk feel pertandingan.</div>
+        <a class="card-link" href="#">studio.youtube.com/channel/audio →</a>
+      </div>
+
+      <div class="card">
+        <div class="free-tag">FREE</div>
+        <div class="card-icon">📹</div>
+        <div class="card-tag">Stock Footage</div>
+        <div class="card-name">Pexels / Pixabay</div>
+        <div class="card-desc">Video sepakbola, stadion, pemain latihan — semua CC0. Untuk B-roll saat voiceover. Cari "football", "soccer match".</div>
+        <a class="card-link" href="#">pexels.com / pixabay.com →</a>
+      </div>
+
+      <div class="card">
+        <div class="free-tag">FREE</div>
+        <div class="card-icon">📊</div>
+        <div class="card-tag">Keyword Research</div>
+        <div class="card-name">VidIQ Free</div>
+        <div class="card-desc">Analisis keyword sepakbola, lihat kompetitor, trend topik. Versi gratis cukup untuk riset dasar dan optimasi SEO.</div>
+        <a class="card-link" href="#">vidiq.com →</a>
+      </div>
+
+      <div class="card">
+        <div class="free-tag">FREE</div>
+        <div class="card-icon">📅</div>
+        <div class="card-tag">Scheduler</div>
+        <div class="card-name">YouTube Studio</div>
+        <div class="card-desc">Jadwal upload otomatis langsung dari platform. Batch upload seminggu sekaligus, set jam tayang optimal.</div>
+        <a class="card-link" href="#">studio.youtube.com →</a>
+      </div>
+    </div>
+
+    <div class="alert">
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-text">
+        <strong>Catatan Hak Cipta:</strong> Jangan pakai footage highlight resmi dari Premier League, La Liga, dll — langsung kena copyright strike. Gunakan footage Pexels/Pixabay, clip latihan publik, atau buat screen recording dari game FIFA/eFootball untuk ilustrasi taktik.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: WORKFLOW -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-num">02</div>
+      <div>
+        <div class="section-title">Workflow <span>Produksi</span></div>
+        <div style="font-size:13px;color:var(--grey);margin-top:4px;">Script → Voice → Edit → Upload dalam 1 sesi</div>
+      </div>
+    </div>
+
+    <!-- TIME BREAKDOWN -->
+    <div class="timeline">
+      <div class="tl-item active">
+        <div class="tl-time">0:00</div>
+        <div class="tl-label">Mulai</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">20'</div>
+        <div class="tl-label">Script Selesai</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">35'</div>
+        <div class="tl-label">Voice Selesai</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">75'</div>
+        <div class="tl-label">Edit Selesai</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">90'</div>
+        <div class="tl-label">Thumbnail + Upload</div>
+      </div>
+      <div class="tl-item active" style="background:rgba(127,255,0,0.1);">
+        <div class="tl-time" style="color:var(--lime);">≤2j</div>
+        <div class="tl-label">DONE ✓</div>
+      </div>
+    </div>
+
+    <!-- STEPS -->
+    <div class="workflow">
+
+      <!-- STEP 1 -->
+      <div class="step">
+        <div class="step-line">
+          <div class="step-dot">1</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-header">
+            <div class="step-name">🔍 Riset Topik (10 menit)</div>
+            <div class="step-time">0:00 – 0:10</div>
+          </div>
+          <div class="step-detail">
+            Buka VidIQ → ketik keyword sepakbola trending minggu ini. Prioritaskan topik dengan <em>search volume tinggi + competition rendah</em>. Contoh: "formasi 4-3-3 terbaik 2026", "pemain muda liga 1 terbaik", "analisis final UCL".
+          </div>
+          <div class="tools-used">
+            <div class="tool-chip">VidIQ Free</div>
+            <div class="tool-chip">Google Trends</div>
+            <div class="tool-chip">Twitter/X Trending</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step">
+        <div class="step-line">
+          <div class="step-dot">2</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-header">
+            <div class="step-name">✍️ Generate Script (10 menit)</div>
+            <div class="step-time">0:10 – 0:20</div>
+          </div>
+          <div class="step-detail">
+            Copy prompt ke ChatGPT/Gemini. Edit sedikit agar lebih natural dan personal. Pastikan ada hook 5 detik pertama yang kuat, struktur jelas, dan CTA di akhir.
+          </div>
+          <div class="tools-used">
+            <div class="tool-chip">ChatGPT Free</div>
+            <div class="tool-chip">Gemini Free</div>
+          </div>
+          <div class="prompt-box" style="margin-top:14px;">
+            <div class="prompt-label">→ Master Prompt Template</div>
+            <div class="prompt-text">Kamu adalah komentator sepakbola Indonesia yang energik dan berpengetahuan. 
+
+Buat script video YouTube (700-900 kata) tentang:
+TOPIK: [masukkan topik]
+
+Format:
+- HOOK (0-5 detik): kalimat pembuka yang bikin penonton penasaran
+- INTRO (5-30 detik): perkenalan singkat + apa yang akan dibahas
+- KONTEN UTAMA (3-4 poin, masing2 100-150 kata)
+- KESIMPULAN + CTA (subscribe, comment, like)
+
+Gaya bahasa: santai tapi informatif, pakai istilah sepakbola, sesekali bahasa gaul Gen Z.
+Sertakan: judul SEO (60 karakter), deskripsi (150 kata), 10 hashtag relevan.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step">
+        <div class="step-line">
+          <div class="step-dot">3</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-header">
+            <div class="step-name">🎙️ Generate Voice (15 menit)</div>
+            <div class="step-time">0:20 – 0:35</div>
+          </div>
+          <div class="step-detail">
+            Paste script ke ElevenLabs. Pilih voice "Adam" atau buat custom voice. Generate per paragraf agar lebih mudah edit. Download semua file .mp3. Tips: set stability 60%, clarity 75% untuk suara natural.
+          </div>
+          <div class="tools-used">
+            <div class="tool-chip">ElevenLabs Free</div>
+            <div class="tool-chip">TTSReader (backup)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step">
+        <div class="step-line">
+          <div class="step-dot">4</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-header">
+            <div class="step-name">🎬 Video Editing (40 menit)</div>
+            <div class="step-time">0:35 – 1:15</div>
+          </div>
+          <div class="step-detail">
+            Buka CapCut PC. Import audio voiceover + stock footage dari Pexels. Susun timeline: voice dulu, lalu B-roll sesuai konten. Tambah auto caption, musik background level 20%, efek transisi minimal. Render 1080p.
+          </div>
+          <div class="tools-used">
+            <div class="tool-chip">CapCut PC</div>
+            <div class="tool-chip">Pexels Video</div>
+            <div class="tool-chip">YT Audio Library</div>
+          </div>
+          <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="background:var(--pitch);border:1px solid var(--border);border-radius:4px;padding:14px;">
+              <div style="font-size:11px;color:var(--lime);letter-spacing:2px;margin-bottom:8px;font-family:'JetBrains Mono',monospace;">STRUKTUR TIMELINE</div>
+              <div style="font-size:12px;color:var(--grey);line-height:2;">
+                [0:00] Intro hook visual<br>
+                [0:05] Title card animasi<br>
+                [0:15] Mulai B-roll + voice<br>
+                [setiap poin] Grafis teks<br>
+                [akhir] Outro + end screen
+              </div>
+            </div>
+            <div style="background:var(--pitch);border:1px solid var(--border);border-radius:4px;padding:14px;">
+              <div style="font-size:11px;color:var(--lime);letter-spacing:2px;margin-bottom:8px;font-family:'JetBrains Mono',monospace;">SETTING RENDER</div>
+              <div style="font-size:12px;color:var(--grey);line-height:2;">
+                Resolusi: 1920×1080<br>
+                Frame rate: 30fps<br>
+                Bitrate: 8 Mbps<br>
+                Format: MP4 H.264<br>
+                Audio: 192kbps AAC
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="step">
+        <div class="step-line">
+          <div class="step-dot">5</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-header">
+            <div class="step-name">🖼️ Buat Thumbnail (15 menit)</div>
+            <div class="step-time">1:15 – 1:30</div>
+          </div>
+          <div class="step-detail">
+            Buka Canva → cari template "YouTube Thumbnail Football". Ganti teks dengan judul video, ubah warna background ke merah/hijau/kuning kontras tinggi. Tambah gambar pemain dari Pexels. Gunakan font tebal, teks &lt;6 kata.
+          </div>
+          <div class="tools-used">
+            <div class="tool-chip">Canva Free</div>
+            <div class="tool-chip">Remove.bg</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 6 -->
+      <div class="step">
+        <div class="step-line">
+          <div class="step-dot">6</div>
+          <div class="step-connector" style="visibility:hidden;"></div>
+        </div>
+        <div class="step-body" style="border-color:var(--lime);">
+          <div class="step-header">
+            <div class="step-name">🚀 Upload & Schedule (30 menit)</div>
+            <div class="step-time">1:30 – 2:00</div>
+          </div>
+          <div class="step-detail">
+            Upload ke YouTube Studio. Paste judul, deskripsi, hashtag dari ChatGPT tadi. Set thumbnail. Tambah ke playlist. Jadwalkan upload di jam peak: <strong style="color:var(--gold);">18:00–20:00 WIB</strong> (prime time penonton bola Indonesia). Batch upload 7 video sekaligus di hari Minggu.
+          </div>
+          <div class="tools-used">
+            <div class="tool-chip">YouTube Studio</div>
+            <div class="tool-chip">YouTube Chapters</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SECTION 3: BATCH CONTENT -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-num">03</div>
+      <div>
+        <div class="section-title">Batch <span>30 Video</span> / Bulan</div>
+        <div style="font-size:13px;color:var(--grey);margin-top:4px;">Produksi 7-8 video di hari Minggu untuk seminggu penuh</div>
+      </div>
+    </div>
+
+    <div class="wide-card">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;"><div style="width:10px;height:10px;background:var(--lime);border-radius:1px;"></div><div style="font-size:12px;color:var(--grey);">Taktik & Analisis</div></div>
+        <div style="display:flex;align-items:center;gap:8px;"><div style="width:10px;height:10px;background:var(--gold);border-radius:1px;"></div><div style="font-size:12px;color:var(--grey);">Berita & Transfer</div></div>
+        <div style="display:flex;align-items:center;gap:8px;"><div style="width:10px;height:10px;background:#FF4D6D;border-radius:1px;"></div><div style="font-size:12px;color:var(--grey);">Highlight & Review</div></div>
+        <div style="display:flex;align-items:center;gap:8px;"><div style="width:10px;height:10px;background:#64B4FF;border-radius:1px;"></div><div style="font-size:12px;color:var(--grey);">Shorts</div></div>
+      </div>
+
+      <table class="batch-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Judul Video</th>
+            <th>Tipe</th>
+            <th>Durasi Target</th>
+            <th>Upload Hari</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>5 Formasi Terbaik Liga Champion Musim Ini</td><td><span class="type-badge type-taktik">Taktik</span></td><td><div class="duration-bar"><div class="bar-track"><div class="bar-fill" style="width:80%"></div></div><span style="font-size:12px;">8 mnt</span></div></td><td>Senin</td></tr>
+          <tr><td>2</td><td>Rumor Transfer Terpanas Januari 2026</td><td><span class="type-badge type-berita">Berita</span></td><td><div class="duration-bar"><div class="bar-track"><div class="bar-fill" style="width:60%"></div></div><span style="font-size:12px;">6 mnt</span></div></td><td>Selasa</td></tr>
+          <tr><td>3</td><td>10 Pemain Muda Paling Berbahaya 2026</td><td><span class="type-badge type-taktik">Taktik</span></td><td><div class="duration-bar"><div class="bar-track"><div class="bar-fill" style="width:80%"></div></div><span style="font-size:12px;">8 mnt</span></div></td><td>Rabu</td></tr>
+          <tr><td>4</td><td>Review Lengkap: Derby Manchester Tadi Malam</td><td><span class="type-badge type-highlight">Highlight</span></td><td><div class="duration-bar"><div class="bar-track"><div class="bar-fill" style="width:90%"></div></div><span style="font-size:12px;">10 mnt</span></div></td><td>Kamis</td></tr>
+          <tr><td>5</td><td>[SHORTS] Gol Gila Minggu Ini #shorts</td><td><span class="type-badge type-shorts">Shorts</span></td><td><div class="duration-bar"><div class="bar-track"><div class="bar-fill" style="width:25%"></div></div><span style="font-size:12px;">&lt;1 mnt</span></div></td><td>Jumat</td></tr>
+          <tr><td>6</td><td>Rahasia Taktik Pressing Ala Pep Guardiola</td><td><span class="type-badge type-taktik">Taktik</span></td><td><div class="duration-bar"><div class="bar-track"><div class="bar-fill" style="width:80%"></div></div><span style="font-size:12px;">8 mnt</span></div></td><td>Sabtu</td></tr>
+          <tr><td>7</td><td>Liga 1 Indonesia: Siapa Kandidat Juara?</td><td><span class="type-badge type-berita">Berita</span></td><td><div class="duration-bar"><div class="bar-track"><div class="bar-fill" style="width:60%"></div></div><span style="font-size:12px;">6 mnt</span></div></td><td>Minggu</td></tr>
+          <tr><td>8–30</td><td style="color:var(--grey);">× Topik dirotasi dari 4 kategori di atas setiap minggu</td><td><span style="font-size:12px;color:var(--grey);">Rotasi</span></td><td>—</td><td>Rotasi</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CONTENT PILLARS -->
+    <div class="two-col">
+      <div class="wide-card">
+        <div style="font-size:11px;color:var(--lime);letter-spacing:3px;font-family:'JetBrains Mono',monospace;margin-bottom:16px;">4 PILAR KONTEN</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:36px;height:36px;background:rgba(127,255,0,0.15);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:18px;">⚡</div>
+            <div><div style="font-size:14px;font-weight:600;margin-bottom:2px;">Taktik & Analisis (40%)</div><div style="font-size:12px;color:var(--grey);">Formasi, pressing, filosofi pelatih</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:36px;height:36px;background:rgba(255,215,0,0.12);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:18px;">📰</div>
+            <div><div style="font-size:14px;font-weight:600;margin-bottom:2px;">Berita & Transfer (25%)</div><div style="font-size:12px;color:var(--grey);">Rumor, konfirmasi, karier pemain</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:36px;height:36px;background:rgba(232,0,30,0.12);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:18px;">🎯</div>
+            <div><div style="font-size:14px;font-weight:600;margin-bottom:2px;">Highlight & Review (25%)</div><div style="font-size:12px;color:var(--grey);">Recap pertandingan, evaluasi</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:36px;height:36px;background:rgba(100,180,255,0.12);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:18px;">📱</div>
+            <div><div style="font-size:14px;font-weight:600;margin-bottom:2px;">Shorts / Klip Viral (10%)</div><div style="font-size:12px;color:var(--grey);">Momen lucu, statistik aneh, quiz</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wide-card">
+        <div style="font-size:11px;color:var(--lime);letter-spacing:3px;font-family:'JetBrains Mono',monospace;margin-bottom:16px;">BATCH PRODUCTION DAY</div>
+        <div style="font-size:13px;color:var(--grey);line-height:1.8;">
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+            <span>08:00 – 10:00</span><span style="color:var(--white);">Riset 7 topik + generate 7 script</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+            <span>10:00 – 11:45</span><span style="color:var(--white);">Generate 7 audio voiceover</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+            <span>11:45 – 16:00</span><span style="color:var(--white);">Edit 7 video (45 mnt/video)</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+            <span>16:00 – 17:30</span><span style="color:var(--white);">Buat 7 thumbnail di Canva</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0;">
+            <span>17:30 – 18:30</span><span style="color:var(--lime);">Upload + schedule 7 video ✓</span>
+          </div>
+        </div>
+        <div style="margin-top:16px;background:rgba(127,255,0,0.06);border:1px solid var(--border);border-radius:3px;padding:12px;font-size:12px;color:var(--grey);">
+          💡 Satu hari Minggu = konten penuh 1 minggu. Sisanya tinggal pantau performa.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: JADWAL UPLOAD -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-num">04</div>
+      <div>
+        <div class="section-title">Jadwal <span>Upload</span> Optimal</div>
+        <div style="font-size:13px;color:var(--grey);margin-top:4px;">Jam tayang berdasarkan peak time penonton sepakbola Indonesia</div>
+      </div>
+    </div>
+
+    <!-- MINI CALENDAR -->
+    <div class="calendar-wrap">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);background:var(--pitch);display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:2px;">Juli 2026 — Contoh Jadwal</div>
+        <div style="font-size:12px;color:var(--grey);">30 video / bulan</div>
+      </div>
+      <div class="cal-header">
+        <div class="cal-day-name">Min</div>
+        <div class="cal-day-name">Sen</div>
+        <div class="cal-day-name">Sel</div>
+        <div class="cal-day-name">Rab</div>
+        <div class="cal-day-name">Kam</div>
+        <div class="cal-day-name">Jum</div>
+        <div class="cal-day-name">Sab</div>
+      </div>
+      <div class="cal-grid">
+        <!-- Row 1 -->
+        <div class="cal-cell cal-empty"><div class="cal-date" style="opacity:0.3;">29</div></div>
+        <div class="cal-cell cal-empty"><div class="cal-date" style="opacity:0.3;">30</div></div>
+        <div class="cal-cell cal-empty"><div class="cal-date" style="opacity:0.3;">1</div></div>
+        <div class="cal-cell cal-empty"><div class="cal-date" style="opacity:0.3;">2</div></div>
+        <div class="cal-cell cal-empty"><div class="cal-date" style="opacity:0.3;">3</div></div>
+        <div class="cal-cell cal-empty"><div class="cal-date" style="opacity:0.3;">4</div></div>
+        <div class="cal-cell upload">
+          <div class="cal-date">5</div>
+          <div class="cal-event ev-taktik">18:00 Taktik</div>
+          <div class="cal-event ev-berita">20:00 Berita</div>
+        </div>
+        <!-- Row 2 -->
+        <div class="cal-cell upload">
+          <div class="cal-date">6</div>
+          <div class="cal-event ev-highlight">18:00 Review Match</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">7</div>
+          <div class="cal-event ev-taktik">19:00 Analisis</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">8</div>
+          <div class="cal-event ev-berita">19:00 Transfer</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">9</div>
+          <div class="cal-event ev-taktik">18:00 Formasi</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">10</div>
+          <div class="cal-event ev-shorts">12:00 Shorts</div>
+          <div class="cal-event ev-taktik">19:00 Taktik</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">11</div>
+          <div class="cal-event ev-highlight">18:00 Highlight</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">12</div>
+          <div class="cal-event ev-berita">18:00 Liga 1</div>
+          <div class="cal-event ev-shorts">20:00 Shorts</div>
+        </div>
+        <!-- Row 3 -->
+        <div class="cal-cell upload">
+          <div class="cal-date">13</div>
+          <div class="cal-event ev-taktik">18:00 UCL Analisis</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">14</div>
+          <div class="cal-event ev-berita">19:00 Berita Panas</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">15</div>
+          <div class="cal-event ev-taktik">19:00 Filosofi</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">16</div>
+          <div class="cal-event ev-highlight">18:00 Derby Review</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">17</div>
+          <div class="cal-event ev-shorts">12:00 Shorts</div>
+          <div class="cal-event ev-taktik">19:00 Pressing</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">18</div>
+          <div class="cal-event ev-berita">18:00 Transfer News</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">19</div>
+          <div class="cal-event ev-highlight">18:00 Weekend Review</div>
+          <div class="cal-event ev-taktik">20:00 Top 5</div>
+        </div>
+        <!-- Row 4 -->
+        <div class="cal-cell upload">
+          <div class="cal-date">20</div>
+          <div class="cal-event ev-taktik">18:00 Counter Attack</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">21</div>
+          <div class="cal-event ev-berita">19:00 Gosip Transfer</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">22</div>
+          <div class="cal-event ev-shorts">12:00 Shorts Viral</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">23</div>
+          <div class="cal-event ev-taktik">18:00 High Press</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">24</div>
+          <div class="cal-event ev-highlight">19:00 Copa Review</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">25</div>
+          <div class="cal-event ev-berita">18:00 Liga Update</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">26</div>
+          <div class="cal-event ev-taktik">18:00 Gegenpressing</div>
+          <div class="cal-event ev-shorts">20:00 Shorts</div>
+        </div>
+        <!-- Row 5 -->
+        <div class="cal-cell upload">
+          <div class="cal-date">27</div>
+          <div class="cal-event ev-highlight">18:00 El Clasico!</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">28</div>
+          <div class="cal-event ev-taktik">19:00 5 Pemain Muda</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">29</div>
+          <div class="cal-event ev-berita">19:00 Rekap Bulanan</div>
+        </div>
+        <div class="cal-cell upload">
+          <div class="cal-date">30</div>
+          <div class="cal-event ev-taktik">18:00 August Preview</div>
+        </div>
+        <div class="cal-cell cal-empty"><div class="cal-date" style="opacity:0.3;">31</div></div>
+        <div class="cal-cell cal-empty"><div class="cal-date" style="opacity:0.3;">1</div></div>
+        <div class="cal-cell cal-empty"><div class="cal-date" style="opacity:0.3;">2</div></div>
+      </div>
+    </div>
+
+    <!-- OPTIMAL TIMES -->
+    <div style="margin-top:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;">
+      <div class="wide-card" style="text-align:center;">
+        <div style="font-size:36px;margin-bottom:8px;">🌆</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;color:var(--gold);">18:00–20:00</div>
+        <div style="font-size:12px;color:var(--grey);margin-top:4px;">Prime time video utama</div>
+      </div>
+      <div class="wide-card" style="text-align:center;">
+        <div style="font-size:36px;margin-bottom:8px;">☀️</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;color:var(--gold);">12:00–13:00</div>
+        <div style="font-size:12px;color:var(--grey);margin-top:4px;">Shorts jam istirahat</div>
+      </div>
+      <div class="wide-card" style="text-align:center;">
+        <div style="font-size:36px;margin-bottom:8px;">📅</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;color:var(--gold);">Sen – Sab</div>
+        <div style="font-size:12px;color:var(--grey);margin-top:4px;">Upload harian 1 video</div>
+      </div>
+      <div class="wide-card" style="text-align:center;">
+        <div style="font-size:36px;margin-bottom:8px;">⚡</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;color:var(--gold);">+2 Shorts</div>
+        <div style="font-size:12px;color:var(--grey);margin-top:4px;">Jumat & Minggu bonus</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: PRO TIPS -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-num">05</div>
+      <div>
+        <div class="section-title">Pro <span>Tips</span> Scaling</div>
+        <div style="font-size:13px;color:var(--grey);margin-top:4px;">Dari 0 ke 10.000 subscriber lebih cepat</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="wide-card">
+          <div style="font-size:11px;color:var(--lime);letter-spacing:3px;font-family:'JetBrains Mono',monospace;margin-bottom:14px;">💡 GROWTH HACKS</div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--grey);line-height:1.7;">
+            <div style="display:flex;gap:10px;"><span style="color:var(--lime);">→</span><span>Timing: Upload <strong style="color:var(--white);">1 jam sebelum</strong> big match besar (UCL, El Clasico) untuk riding trending</span></div>
+            <div style="display:flex;gap:10px;"><span style="color:var(--lime);">→</span><span>Title formula: <strong style="color:var(--white);">[Angka] + [Kata Emosional] + [Topik]</strong> — "5 Alasan Mengapa Real Madrid HARUS Beli Pemain Ini"</span></div>
+            <div style="display:flex;gap:10px;"><span style="color:var(--lime);">→</span><span>Thumbnail wajib pakai <strong style="color:var(--white);">wajah kaget/terkejut</strong> + angka besar + kontras merah/kuning</span></div>
+            <div style="display:flex;gap:10px;"><span style="color:var(--lime);">→</span><span>Tambah chapter timestamps supaya video lebih lama ditonton (boost algorithm)</span></div>
+            <div style="display:flex;gap:10px;"><span style="color:var(--lime);">→</span><span>Balas semua komentar 2 jam pertama setelah upload — sinyal engagement ke YouTube</span></div>
+          </div>
+        </div>
+
+        <div class="wide-card">
+          <div style="font-size:11px;color:var(--gold);letter-spacing:3px;font-family:'JetBrains Mono',monospace;margin-bottom:14px;">📈 MONETISASI PLAN</div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--grey);">
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+              <span>Bulan 1–2</span><span style="color:var(--white);">Build audience, test konten</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+              <span>Bulan 3–4</span><span style="color:var(--white);">1.000 subs → YPP apply</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+              <span>Bulan 5–6</span><span style="color:var(--white);">Affiliate (Tokopedia jersey)</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;">
+              <span>Bulan 7+</span><span style="color:var(--gold);">AdSense + Sponsorship</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="prompt-box">
+          <div class="prompt-label">→ Prompt: Batch Generate 7 Judul Sekaligus</div>
+          <div class="prompt-text">Berikan 7 ide judul video YouTube untuk channel sepakbola Indonesia minggu ini. Pertimbangkan:
+- Pertandingan besar minggu ini: [isi sendiri]
+- Trending transfer: [isi sendiri]
+- 1 topik timeless (taktik/filosofi)
+- 1 topik Liga 1 Indonesia
+- 1 Shorts viral
+
+Format untuk setiap judul:
+JUDUL: [judul SEO-friendly, &lt;60 karakter]
+HOOK: [kalimat pembuka 1 baris]
+THUMBNAIL TEXT: [max 5 kata, bold]</div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-label">→ Prompt: Auto Generate Deskripsi + Tags</div>
+          <div class="prompt-text">Berdasarkan script berikut:
+[PASTE SCRIPT DI SINI]
+
+Buatkan:
+1. DESKRIPSI YouTube (150-200 kata) dengan:
+   - Hook paragraph pertama
+   - 3-4 bullet poin konten utama
+   - CTA subscribe + social media
+   - Link playlist terkait
+
+2. 20 TAG/HASHTAG (mix bahasa Indonesia dan Inggris)
+
+3. 5 CHAPTER TIMESTAMPS
+Format: 0:00 - Judul Chapter</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-text">⚽ FootballTube OS · Zero Budget · Maximum Output · Built for Indonesian Football Creators</div>
+</footer>
+
+</body>
+</html>
